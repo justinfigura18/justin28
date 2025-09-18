@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendar 2024</title>
+    <style>
+        :root {
+            --primary-blue: #1a4b8c;
+            --light-blue: #e6f0ff;
+            --accent-blue: #3498db;
+            --white: #ffffff;
+            --gray: #f5f5f5;
+            --text-dark: #333333;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--light-blue);
+            color: var(--text-dark);
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: var(--primary-blue);
+            color: var(--white);
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .year-selector {
+            margin-top: 15px;
+        }
+        
+        .calendar-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .month-container {
+            background-color: var(--white);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .month-container:hover {
+            transform: translateY(-5px);
+        }
+        
+        .month-header {
+            background-color: var(--primary-blue);
+            color: var(--white);
+            padding: 15px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .days-header {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            background-color: var(--accent-blue);
+            color: var(--white);
+            font-weight: bold;
+        }
+        
+        .days-header div {
+            padding: 10px 0;
+            text-align: center;
+        }
+        
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            padding: 10px;
+        }
+        
+        .day-cell {
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            cursor: default;
+            transition: all 0.2s ease;
+        }
+        
+        .day-cell.empty {
+            background-color: transparent;
+            cursor: default;
+        }
+        
+        .day-cell:hover:not(.empty):not(.holiday) {
+            background-color: var(--light-blue);
+        }
+        
+        .holiday {
+            background-color: var(--accent-blue);
+            color: var(--white);
+            font-weight: bold;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .holiday:hover {
+            background-color: var(--primary-blue);
+            transform: scale(1.1);
+        }
+        
+        .holiday::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 8px;
+            height: 8px;
+            background-color: gold;
+            border-radius: 50%;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: var(--white);
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+            text-align: center;
+        }
+        
+        .close-button {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--primary-blue);
+            background: none;
+            border: none;
+        }
+        
+        .holiday-image {
+            width: 100%;
+            max-height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+        
+        .holiday-title {
+            color: var(--primary-blue);
+            margin-bottom: 15px;
+        }
+        
+        .holiday-description {
+            line-height: 1.6;
+            text-align: left;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: var(--primary-blue);
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .calendar-container {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            }
+            
+            .day-cell {
+                height: 35px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Calendar 2024</h1>
+        <p>Click on highlighted dates to learn about Philippine holidays</p>
+        <div class="year-selector">
+            <span>Select Year: </span>
+            <select id="year-select">
+                <option value="2024" selected>2024</option>
+                <!-- Additional years can be added here -->
+            </select>
+        </div>
+    </header>
+    
+    <main>
+        <div class="calendar-container" id="calendar-container">
+            <!-- Calendar will be generated by JavaScript -->
+        </div>
+    </main>
+    
+    <div class="modal" id="holiday-modal">
+        <div class="modal-content">
+            <button class="close-button" id="close-modal">&times;</button>
+            <h2 class="holiday-title" id="modal-title">Holiday Title</h2>
+            <img src="" alt="Holiday Image" class="holiday-image" id="modal-image">
+            <p class="holiday-description" id="modal-description">Holiday description will appear here.</p>
+        </div>
+    </div>
+    
+    <footer>
+        <p>Calendar © 2024 | Created by Justin Figura</p>
+    </footer>
+
+    <script>
+        // Philippine Regular Holidays for 2024
+        const holidays = [
+            {
+                date: "2024-01-01",
+                title: "New Year's Day",
+                description: " First day of the new year, celebrated with religious, cultural, and social observances around the world. It is usually marked by rites and ceremonies that symbolize casting off the old year and rejoicing in the new.",
+                image: "https://i.natgeofe.com/n/8868d550-b57e-47d1-8fba-bc1599eb7086/gettyimages-2.jpg"
+            },
+            {
+                date: "2024-03-28",
+                title: "Maundy Thursday",
+                description: " The Filipino faithful marked Maundy Thursday with reflection and solemn traditions. This day commemorates Jesus Christ's Last Supper with his disciples and the symbolic washing of the feet — a strong reminder to serve others with humility.",
+                image: "https://i.swncdn.com/media/960w/cms/CW/50564-last-supper-RomoloTavani-facebook.1200w.tn.jpg"
+            },
+            {
+                date: "2024-03-29",
+                title: "Good Friday",
+                description: "Good Friday is both a religious occasion and a public holiday in the Philippines, where most people follow the Christian faith.",
+                image: "https://kj1bcdn.b-cdn.net/media/88909/holy-cross.jpg"
+            },
+            {
+                date: "2024-04-09",
+                title: "Araw ng Kagitingan (Day of Valour)",
+                description: "The Day of Valor, officially known as Araw ng Kagitingan, is a national observance in the Philippines that commemorates the fall of Bataan and the Resistance in Corregidor against Japanese troops during World War II.",
+                image: "https://www.bria.com.ph/wp-content/uploads/2021/04/Bria-Homes_Araw-ng-Kagitingan.jpg"
+            },
+            {
+                date: "2024-05-01",
+                title: "Labor Day",
+                description: "Labor Day is also known as International Workers’ Day and May Day. It’s a public holiday in many countries worldwide. It usually occurs around May 1, but several countries observe it on other dates.",
+                image: "https://images.summitmedia-digital.com/spotph/images/2023/04/28/history-of-labor-day-1200-1682647678.jpg"
+            },
+            {
+                date: "2024-06-12",
+                title: "Independence Day",
+                description: "Independence Day, or Araw ng Kalayaan, is a national holiday in the Philippines celebrated annually on June 12. It commemorates the Philippine Declaration of Independence from Spain on June 12, 1898, when General Emilio Aguinaldo proclaimed the nation's sovereignty.",
+                image: "https://asiasociety.org/sites/default/files/styles/1200w/public/2022-06/philippine%20independence.png"
+            },
+            {
+                date: "2024-08-26",
+                title: "National Heroes Day",
+                description: "National Heroes Day is a public holiday, particularly observed in the Philippines, that honors all the individuals, both well-known and unsung, who have contributed to the nation's freedom, independence, and progress through courage, sacrifice, and service.",
+                image: "https://flyingketchup.ph/wp-content/uploads/2022/07/1.jpg"
+            },
+            {
+                date: "2024-11-30",
+                title: "Bonifacio Day",
+                description: "Bonifacio Day is a national public holiday in the Philippines celebrated every November 30 to commemorate the birth of Andrés Bonifacio, considered the Father of the Philippine Revolution and the founder of the Katipunan, a revolutionary society that fought for independence from Spain",
+                image: "https://www.bria.com.ph/wp-content/uploads/2021/11/Bonifacio-Day-2021.jpg"
+            },
+            {
+                date: "2024-12-25",
+                title: "Christmas Day",
+                description: "Christmas Day is an annual festival celebrated by Christians to commemorate the birth of Jesus Christ, observed primarily on December 25th as both a religious and cultural event.",
+                image: "https://static.vecteezy.com/system/resources/thumbnails/053/723/513/small_2x/merry-christmas-greeting-card-on-sightly-red-background-new-year-greeting-photo.jpg"
+            },
+            {
+                date: "2024-12-30",
+                title: "Rizal Day",
+                description: "Rizal Day is a Philippine national holiday observed every December 30 to commemorate the life and martyrdom of Jose Rizal, the national hero who was executed by the Spanish in 1896. The holiday honors Rizal's nationalism and ideals of equality and justice, serving as a day of reflection on his enduring contributions to the Philippines' struggle for freedom and sovereignty from colonial rule.",
+                image: "https://sa.kapamilya.com/absnews/abscbnnews/media/2022/news/12/30/20220619-rizal-birth-anniversary-md-10.jpg"
+            }
+        ];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            generateCalendar(2024);
+            
+            // Modal functionality
+            const modal = document.getElementById('holiday-modal');
+            const closeModal = document.getElementById('close-modal');
+            
+            // Close modal when clicking on X
+            closeModal.addEventListener('click', function() {
+                modal.style.display = 'none';
+            });
+            
+            // Close modal when clicking outside content
+            window.addEventListener('click', function(event) {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        });
+        
+        function generateCalendar(year) {
+            const calendarContainer = document.getElementById('calendar-container');
+            calendarContainer.innerHTML = '';
+            
+            const monthNames = [
+                "January", "February", "March", "April", "May", "June",
+                "July", "August", "September", "October", "November", "December"
+            ];
+            
+            const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+            
+            for (let month = 0; month < 12; month++) {
+                // Create month container
+                const monthDiv = document.createElement('div');
+                monthDiv.className = 'month-container';
+                
+                // Month header
+                const monthHeader = document.createElement('div');
+                monthHeader.className = 'month-header';
+                monthHeader.textContent = monthNames[month];
+                monthDiv.appendChild(monthHeader);
+                
+                // Days header
+                const daysHeader = document.createElement('div');
+                daysHeader.className = 'days-header';
+                dayNames.forEach(day => {
+                    const dayDiv = document.createElement('div');
+                    dayDiv.textContent = day;
+                    daysHeader.appendChild(dayDiv);
+                });
+                monthDiv.appendChild(daysHeader);
+                
+                // Days grid
+                const daysGrid = document.createElement('div');
+                daysGrid.className = 'days-grid';
+                
+                // Get first day of month and number of days
+                const firstDay = new Date(year, month, 1).getDay();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+                
+                // Add empty cells for days before the first day of the month
+                for (let i = 0; i < firstDay; i++) {
+                    const emptyCell = document.createElement('div');
+                    emptyCell.className = 'day-cell empty';
+                    daysGrid.appendChild(emptyCell);
+                }
+                
+                // Add day cells
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const dayCell = document.createElement('div');
+                    dayCell.className = 'day-cell';
+                    dayCell.textContent = day;
+                    
+                    // Format date string for comparison with holidays
+                    const dateString = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                    
+                    // Check if this date is a holiday
+                    const holidayInfo = holidays.find(holiday => holiday.date === dateString);
+                    
+                    if (holidayInfo) {
+                        dayCell.classList.add('holiday');
+                        dayCell.addEventListener('click', function() {
+                            showHolidayInfo(holidayInfo);
+                        });
+                    }
+                    
+                    daysGrid.appendChild(dayCell);
+                }
+                
+                monthDiv.appendChild(daysGrid);
+                calendarContainer.appendChild(monthDiv);
+            }
+        }
+        
+        function showHolidayInfo(holiday) {
+            const modal = document.getElementById('holiday-modal');
+            const title = document.getElementById('modal-title');
+            const image = document.getElementById('modal-image');
+            const description = document.getElementById('modal-description');
+            
+            title.textContent = holiday.title;
+            image.src = holiday.image;
+            image.alt = holiday.title;
+            description.textContent = holiday.description;
+            
+            modal.style.display = 'flex';
+        }
+    </script>
+</body>
+</html>
